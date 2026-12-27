@@ -109,11 +109,11 @@ Build the UnderCover Agent and its commands.
 
 Success criteria:
 
-- [ ] Tests with a stub model cover an approval that is paid, an approval over $1,000, a decline, a referral, and a run that ends without a decision and goes back to waiting
-- [ ] A test has the stub agent try to pay a $1,150 approval: the payment is refused, the agent receives the reason, and the claim waits for sign-off
-- [ ] A test confirms that one failing claim doesn't stop the rest of the queue
-- [ ] No test calls a model: the suite passes without `OPENROUTER_API_KEY`
-- [ ] `uv run -m agent CLM-1001` with the real model records a decision with a payout, a reason and a section, and the steps are in the API
+- [x] Tests with a stub model cover an approval that is paid, an approval over $1,000, a decline, a referral, and a run that ends without a decision and goes back to waiting
+- [x] A test has the stub agent try to pay a $1,150 approval: the payment is refused, the agent receives the reason, and the claim waits for sign-off
+- [x] A test confirms that one failing claim doesn't stop the rest of the queue
+- [x] No test calls a model: the suite passes without `OPENROUTER_API_KEY`
+- [x] `uv run -m agent CLM-1001` with the real model records a decision with a payout, a reason and a section, and the steps are in the API
 
 ## Phase 4: The dashboard
 
