@@ -1,0 +1,295 @@
+:root {
+  color-scheme: light dark;
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --midnight: #073b4c;
+
+  --page: light-dark(#f0f4f5, #04232e);
+  --panel: light-dark(white, black);
+  --ink: light-dark(var(--midnight), #cdd8db);
+  --quiet: light-dark(#476874, #93a8af);
+  --accent: light-dark(#04775a, #5fe8c4);
+  --tint: light-dark(#f0f4f5, #0b2029);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    16px/1.5 "Instrument Sans",
+    system-ui,
+    sans-serif;
+}
+
+nav,
+main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+nav a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+nav a[aria-current] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+nav .brand {
+  margin-right: 1rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+main {
+  padding-top: 0;
+  padding-bottom: 4rem;
+}
+
+h1 {
+  margin: 0.5rem 0;
+  font-size: 1.875rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+h3 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+p {
+  margin: 0.5rem 0;
+}
+
+a,
+summary {
+  color: var(--accent);
+}
+
+summary {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cerulean);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.panel {
+  margin-bottom: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.mono {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.9em;
+}
+
+.quiet {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--raspberry);
+  color: white;
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.75rem;
+  border-radius: 999px;
+  color: var(--midnight);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge.waiting {
+  background: var(--coral);
+}
+
+.badge.in_progress {
+  background: var(--cerulean);
+  color: white;
+}
+
+.badge.waiting_for_sign_off {
+  background: var(--marigold);
+}
+
+.badge.decided {
+  background: var(--sea-green);
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.counts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.count {
+  font:
+    600 2rem/1 "JetBrains Mono",
+    monospace;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-spacing: 0;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+tbody tr:nth-child(odd) {
+  background: var(--tint);
+}
+
+td:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+td:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+td.date,
+td.mono {
+  white-space: nowrap;
+}
+
+.number {
+  text-align: right;
+}
+
+.total {
+  font-weight: 600;
+}
+
+.title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.title .badge {
+  margin-top: 0.75rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.outcome {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+blockquote {
+  margin: 0;
+  font:
+    1.25rem/1.45 "Instrument Serif",
+    Georgia,
+    serif;
+}
+
+dl {
+  margin: 0;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0;
+}
+
+dt {
+  color: var(--quiet);
+}
+
+dd {
+  margin: 0;
+  text-align: right;
+}
+
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plain li + li {
+  margin-top: 0.75rem;
+}
+
+.markdown {
+  max-width: 75ch;
+}
+
+.markdown p {
+  white-space: pre-line;
+}
+
+@media (width <= 900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

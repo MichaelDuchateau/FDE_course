@@ -129,10 +129,10 @@ The end-to-end tests get their own ports and a temporary database. Today they re
 
 Success criteria:
 
-- [ ] `npm run check:ts` passes, with component tests for each page and for a backend that is down
-- [ ] Playwright tests open the queue, open a claim from it, and open the instructions, which have no editable field
-- [ ] `npm run e2e` passes while `npm run dev` is running, and leaves the development database unchanged
-- [ ] In the browser, through the Playwright MCP server: all 25 claims show, CLM-1001 shows its four documents, amounts look like $1,250.00, both color modes are readable, and the console has no errors
+- [x] `npm run check:ts` passes, with component tests for each page and for a backend that is down
+- [x] Playwright tests open the queue, open a claim from it, and open the instructions, which have no editable field
+- [x] `npm run e2e` passes while `npm run dev` is running, and leaves the development database unchanged
+- [x] In the browser, through the Playwright MCP server: all 25 claims show, CLM-1001 shows its four documents, amounts look like $1,250.00, both color modes are readable, and the console has no errors
 
 ## Phase 5: Live steps and sign-off
 
