@@ -1,6 +1,7 @@
 import type { Claim } from "./api";
 import { DECISION_LABELS, moment, money } from "./format";
 import { Markdown } from "./Markdown";
+import { PaymentPanel } from "./PaymentPanel";
 
 const NO_DECISION = {
   waiting: "The agent has not started this claim.",
@@ -9,19 +10,11 @@ const NO_DECISION = {
   decided: "",
 };
 
-function PaymentLine({ claim }: Readonly<{ claim: Claim }>) {
-  if (claim.payment)
-    return (
-      <p>
-        Paid {money(claim.payment.amount)} on {moment(claim.payment.paid_at)}.
-      </p>
-    );
-  if (claim.decision?.decision === "approve") return <p>Not paid yet.</p>;
-  return null;
-}
-
-export function DecisionPanel({ claim }: Readonly<{ claim: Claim }>) {
-  const { decision, sign_off: signOff } = claim;
+export function DecisionPanel({
+  claim,
+  onChange,
+}: Readonly<{ claim: Claim; onChange: () => Promise<void> }>) {
+  const { decision, sign_off: signOff, payment } = claim;
   return (
     <section className="panel" aria-labelledby="decision">
       <h2 id="decision">Decision</h2>
@@ -33,7 +26,7 @@ export function DecisionPanel({ claim }: Readonly<{ claim: Claim }>) {
               <span className="mono"> {money(decision.payout)}</span>
             )}
           </p>
-          <p>{decision.reason}</p>
+          <Markdown text={decision.reason} />
           <details>
             <summary>
               Policy section {decision.policy_section.number}:{" "}
@@ -47,7 +40,18 @@ export function DecisionPanel({ claim }: Readonly<{ claim: Claim }>) {
               {moment(signOff.signed_off_at)}.
             </p>
           )}
-          <PaymentLine claim={claim} />
+          {payment && (
+            <p>
+              Paid {money(payment.amount)} on {moment(payment.paid_at)}.
+            </p>
+          )}
+          {decision.decision === "approve" && !payment && (
+            <PaymentPanel
+              claim={claim}
+              payout={decision.payout}
+              onChange={onChange}
+            />
+          )}
         </>
       ) : (
         <p>{NO_DECISION[claim.status]}</p>

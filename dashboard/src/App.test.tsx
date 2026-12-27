@@ -29,11 +29,21 @@ function open(hash: string, routes: Record<string, unknown>) {
 }
 
 function openClaim(shown: Claim) {
-  open("#/claims/CLM-1001", {
+  const routes: Record<string, unknown> = {
     [URL]: shown,
     [`${URL}/policy`]: policy,
     [`${URL}/history`]: [previous],
-  });
+    [`${URL}/steps`]: [],
+    "/api/handlers": [
+      {
+        handler_id: "HND-01",
+        name: "Dana Whitfield",
+        role: "Senior Claims Handler",
+        can_approve_over_limit: true,
+      },
+    ],
+  };
+  return { routes, fetchStub: open("#/claims/CLM-1001", routes) };
 }
 
 afterEach(() => {
@@ -95,7 +105,6 @@ describe("a claim", () => {
     expect(await screen.findByText("The delay is covered.")).toBeDefined();
     expect(screen.getByText("$1,150.00")).toBeDefined();
     expect(screen.getByText("Policy section 3: Trip Delay")).toBeDefined();
-    expect(screen.getByText("Not paid yet.")).toBeDefined();
   });
 
   it("shows the sign-off and the payment", async () => {
@@ -128,10 +137,113 @@ describe("a claim", () => {
   });
 });
 
+describe("sign-off and payment", () => {
+  const signedOff: Claim = {
+    ...approved,
+    status: "decided",
+    sign_off: {
+      handler_id: "HND-01",
+      handler_name: "Dana Whitfield",
+      signed_off_at: "2026-07-01T11:00:00+00:00",
+    },
+  };
+  const refusal = "CLM-1001 is already paid.";
+
+  function refused() {
+    return Response.json({ detail: refusal }, { status: 409 });
+  }
+
+  it("needs a handler, then signs off and pays", async () => {
+    const { routes, fetchStub } = openClaim(approved);
+    const button = await screen.findByRole<HTMLButtonElement>("button", {
+      name: "Sign off and pay $1,150.00",
+    });
+    expect(button.disabled).toBe(true);
+    await screen.findByRole("option", { name: "Dana Whitfield" });
+    fireEvent.change(screen.getByLabelText("Handler"), {
+      target: { value: "HND-01" },
+    });
+    routes[`POST ${URL}/sign-off`] = signedOff;
+    routes[`POST ${URL}/payment`] = signedOff;
+    routes[URL] = {
+      ...signedOff,
+      payment: { amount: 1150, paid_at: "2026-07-01T11:00:00+00:00" },
+    };
+    fireEvent.click(button);
+    expect(await screen.findByText(/^Paid \$1,150.00/)).toBeDefined();
+    expect(screen.queryByRole("button")).toBeNull();
+    const posts = fetchStub.mock.calls.filter(([, init]) => init?.method);
+    expect(posts.map(([url, init]) => [url, init?.body])).toEqual([
+      [`${URL}/sign-off`, '{"handler_id":"HND-01"}'],
+      [`${URL}/payment`, '{"amount":1150}'],
+    ]);
+  });
+
+  it("shows the backend's reason when a payment is refused", async () => {
+    const { routes } = openClaim(signedOff);
+    routes[`POST ${URL}/payment`] = refused();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Pay $1,150.00" }),
+    );
+    expect((await screen.findByRole("alert")).textContent).toBe(refusal);
+  });
+
+  it("does not pay when the sign-off is refused", async () => {
+    const { routes, fetchStub } = openClaim(approved);
+    routes[`POST ${URL}/sign-off`] = refused();
+    await screen.findByRole("option", { name: "Dana Whitfield" });
+    fireEvent.change(screen.getByLabelText("Handler"), {
+      target: { value: "HND-01" },
+    });
+    fireEvent.click(screen.getByRole("button"));
+    expect(await screen.findByRole("alert")).toBeDefined();
+    expect(fetchStub.mock.calls.map(([url]) => url)).not.toContain(
+      `${URL}/payment`,
+    );
+  });
+});
+
+describe("the agent's steps", () => {
+  function step(id: number, kind: string, name: string, detail: string) {
+    return {
+      step_id: id,
+      thread_id: "thread-1",
+      kind,
+      name,
+      detail,
+      created_at: "2026-07-01T10:00:00+00:00",
+    };
+  }
+
+  it("joins each call to its result", async () => {
+    const { routes } = openClaim(claim);
+    routes[`${URL}/steps`] = [
+      step(1, "tool_call", "read_claim", ""),
+      step(2, "tool_call", "read_policy", ""),
+      step(3, "tool_result", "read_policy", '{"plan":"premium"}'),
+      step(4, "tool_call", "pay_claim", '{"amount":1150}'),
+      step(5, "tool_result", "pay_claim", "Refused: It needs a sign-off."),
+      step(6, "message", "agent", "The payment waits."),
+    ];
+    const heading = await screen.findByRole("heading", { name: /steps/ });
+    const panel = within(heading.closest("section") ?? document.body);
+    await panel.findByText("The payment waits.", undefined, { timeout: 4000 });
+    const [reading, policyRow, payment] = panel.getAllByRole("listitem");
+    expect(reading.textContent).toContain("Read the claim (working)");
+    expect(policyRow.querySelector("pre")?.textContent).toBe(
+      '{\n  "plan": "premium"\n}',
+    );
+    expect(
+      within(payment).getByText("Refused: It needs a sign-off."),
+    ).toBeDefined();
+  });
+});
+
 it("shows the higher limit that Electronics Plus gives", async () => {
   open("#/claims/CLM-1001", {
     [URL]: claim,
     [`${URL}/history`]: [],
+    [`${URL}/steps`]: [],
     [`${URL}/policy`]: {
       ...policy,
       add_ons: [

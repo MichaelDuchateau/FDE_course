@@ -87,6 +87,22 @@ export interface PreviousClaim {
   amount_paid: number;
 }
 
+export interface Step {
+  step_id: number;
+  thread_id: string;
+  kind: "message" | "tool_call" | "tool_result";
+  name: string;
+  detail: string;
+  created_at: string;
+}
+
+export interface Handler {
+  handler_id: string;
+  name: string;
+  role: string;
+  can_approve_over_limit: boolean;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, init);
   if (!response.ok) {
@@ -98,4 +114,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function get<T>(path: string): Promise<T> {
   return request<T>(path);
+}
+
+export function post(path: string, body: object): Promise<Claim> {
+  return request<Claim>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 }

@@ -4,6 +4,7 @@ import { day, money, words } from "./format";
 import { HistoryPanel } from "./HistoryPanel";
 import { Loading } from "./Loading";
 import { PolicyPanel } from "./PolicyPanel";
+import { StepsPanel } from "./StepsPanel";
 import { StatusBadge } from "./StatusBadge";
 import { useApi } from "./useApi";
 
@@ -58,7 +59,7 @@ function DocumentsPanel({ claim }: Readonly<{ claim: Claim }>) {
 }
 
 export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
-  const { data: claim, failed } = useApi<Claim>(`/claims/${claimId}`);
+  const { data: claim, failed, refresh } = useApi<Claim>(`/claims/${claimId}`);
 
   return (
     <>
@@ -78,7 +79,8 @@ export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
           </header>
           <div className="columns">
             <div>
-              <DecisionPanel claim={claim} />
+              <DecisionPanel claim={claim} onChange={refresh} />
+              <StepsPanel claimId={claimId} />
               <StoryPanel claim={claim} />
               <ItemsPanel claim={claim} />
               <DocumentsPanel claim={claim} />

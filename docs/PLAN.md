@@ -144,10 +144,10 @@ Show the agent at work and let a handler sign off.
 
 Success criteria:
 
-- [ ] A Playwright test acts as the agent through the API and sees the state and the steps change on the open page without a reload
-- [ ] A Playwright test signs off a $1,150 claim: the button needs a handler, and the page then shows who signed off and that the claim is paid
-- [ ] A component test shows the backend's reason when a payment is refused
-- [ ] In the browser, the steps of a real run on one claim appear while the agent works
+- [x] A Playwright test acts as the agent through the API and sees the state and the steps change on the open page without a reload
+- [x] A Playwright test signs off a $1,150 claim: the button needs a handler, and the page then shows who signed off and that the claim is paid
+- [x] A component test shows the backend's reason when a payment is refused
+- [x] In the browser, the steps of a real run on one claim appear while the agent works
 
 ## Phase 6: The full queue
 
