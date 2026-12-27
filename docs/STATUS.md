@@ -1,8 +1,8 @@
 # Status
 
-The pilot is being built from `docs/PLAN.md`. Done so far: Phase 1.
+The pilot is being built from `docs/PLAN.md`. Done so far: Phases 1 and 2.
 
-- `backend/`: the claims records in SQLite, loaded from `data/`, and the read API
+- `backend/`: the claims records in SQLite, loaded from `data/`, and the API that reads and changes them. It blocks a payment over $1,000 until a handler signs off
 - `agent/`: a skeleton
 - `dashboard/`: a skeleton
 - `e2e/`: one test of the dashboard

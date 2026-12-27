@@ -18,6 +18,7 @@ from backend.models import (
     Policy,
     PreviousClaim,
     SignOff,
+    Step,
 )
 
 type Connection = sqlite3.Connection
@@ -135,3 +136,13 @@ def get_history(connection: Connection, claim_id: str) -> list[PreviousClaim]:
 def list_handlers(connection: Connection) -> list[Handler]:
     """Return the claims handlers."""
     return [Handler(**record) for record in records(connection, "handlers")]
+
+
+def list_steps(connection: Connection, claim_id: str) -> list[Step]:
+    """Return the steps of the latest run on a claim."""
+    thread_id = find(connection, claim_id)["thread_id"]
+    rows = connection.execute(
+        "SELECT * FROM steps WHERE claim_id = ? AND thread_id = ? ORDER BY step_id",
+        (claim_id, thread_id),
+    )
+    return [Step(**dict(row)) for row in rows]

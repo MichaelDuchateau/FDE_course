@@ -1,11 +1,22 @@
 """The shapes of the API's inputs and outputs."""
 
-from typing import Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel, Field, model_validator
 
 Status = Literal["waiting", "in_progress", "waiting_for_sign_off", "decided"]
 DecisionType = Literal["approve", "decline", "refer"]
+StepKind = Literal["message", "tool_call", "tool_result"]
+
+
+def whole_cents(amount: float) -> float:
+    """Reject an amount with a fraction of a cent."""
+    if amount != round(amount, 2):
+        raise ValueError("an amount has at most two decimal places")
+    return amount
+
+
+Money = Annotated[float, Field(ge=0, allow_inf_nan=False), AfterValidator(whole_cents)]
 
 
 class Item(BaseModel):
@@ -133,3 +144,46 @@ class Handler(BaseModel):
 
 class Text(BaseModel):
     text: str
+
+
+class Step(BaseModel):
+    step_id: int
+    thread_id: str
+    kind: StepKind
+    name: str
+    detail: str
+    created_at: str
+
+
+class StartInput(BaseModel):
+    thread_id: str = Field(min_length=1)
+
+
+class StepInput(BaseModel):
+    kind: StepKind
+    name: str
+    detail: str
+
+
+class DecisionInput(BaseModel):
+    decision: DecisionType
+    payout: Money
+    reason: str = Field(min_length=1)
+    policy_section: int = Field(ge=1, le=12)
+
+    @model_validator(mode="after")
+    def payout_matches_decision(self) -> Self:
+        """Require a payout for an approval and none for anything else."""
+        if self.decision == "approve" and self.payout == 0:
+            raise ValueError("an approval needs a payout above zero")
+        if self.decision != "approve" and self.payout > 0:
+            raise ValueError("only an approval has a payout")
+        return self
+
+
+class SignOffInput(BaseModel):
+    handler_id: str
+
+
+class PaymentInput(BaseModel):
+    amount: Money

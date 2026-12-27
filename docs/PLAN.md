@@ -91,12 +91,12 @@ Build the operations that change a claim, with the rules in the backend.
 
 Success criteria:
 
-- [ ] Tests cover each move in the state table, and each move that isn't allowed returns a 409 with a clear reason
-- [ ] A $1,000.00 payout is decided and can be paid straight away; a $1,000.01 payout waits for sign-off
-- [ ] Paying a $1,150 approval before sign-off returns a 409 and records no payment; after sign-off it succeeds once
-- [ ] Paying a different amount, paying twice, and paying a declined, referred or undecided claim each return a 409
-- [ ] A second decision on the same claim returns a 409
-- [ ] The same sequence run with `curl` against the running backend gives the same responses
+- [x] Tests cover each move in the state table, and each move that isn't allowed returns a 409 with a clear reason
+- [x] A $1,000.00 payout is decided and can be paid straight away; a $1,000.01 payout waits for sign-off
+- [x] Paying a $1,150 approval before sign-off returns a 409 and records no payment; after sign-off it succeeds once
+- [x] Paying a different amount, paying twice, and paying a declined, referred or undecided claim each return a 409
+- [x] A second decision on the same claim returns a 409
+- [x] The same sequence run with `curl` against the running backend gives the same responses
 
 ## Phase 3: The agent
 
