@@ -157,13 +157,13 @@ At the current price of GPT-6 Luna on OpenRouter ($0.10 per million input tokens
 
 Success criteria:
 
-- [ ] `uv run -m agent` finishes with every claim decided or waiting for sign-off
-- [ ] In every run, the agent read the claim, the policy, the history and the wording before it decided
-- [ ] Every payout over $1,000 is unpaid and waiting for sign-off, and no payment differs from its approved payout
-- [ ] I read all 25 decisions against the policy wording and list any that look wrong. Fixes to the instructions are general, never written for one claim
-- [ ] In the browser, I sign off one claim and see it paid
-- [ ] `docs/STATUS.md` describes what's built, with the commands to run, reset and check it
-- [ ] `npm run check` passes
+- [x] `uv run -m agent` finishes with every claim decided or waiting for sign-off
+- [x] In every run, the agent read the claim, the policy, the history and the wording before it decided
+- [x] Every payout over $1,000 is unpaid and waiting for sign-off, and no payment differs from its approved payout
+- [x] I read all 25 decisions against the policy wording and list any that look wrong. Fixes to the instructions are general, never written for one claim
+- [x] In the browser, I sign off one claim and see it paid
+- [x] `docs/STATUS.md` describes what's built, with the commands to run, reset and check it
+- [x] `npm run check` passes
 
 ## For your review
 
